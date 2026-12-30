@@ -188,8 +188,6 @@ const bulb=inst(new T3.SphereGeometry(.2,10,8),new T3.MeshBasicMaterial,900,fals
 const gps=new T3.Mesh(new T3.BufferGeometry,new T3.MeshBasicMaterial({color:C3('#1f7bff'),transparent:true,opacity:.62,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));gps.frustumCulled=false;scene.add(gps)
 const beacon=new T3.Mesh(cy(16,16,70,40),new T3.MeshBasicMaterial({map:canvas(4,128,(g,W,H)=>{const f=g.createLinearGradient(0,0,0,H);f.addColorStop(0,'#ffc62e00');f.addColorStop(1,'#ffc62ecc');g.fillStyle=f;g.fillRect(0,0,W,H)}),transparent:true,side:T3.DoubleSide,depthWrite:false,fog:false}));beacon.geometry=new T3.CylinderGeometry(16,16,70,40,1,true);scene.add(beacon)
 const spark=inst(bx(.14,.14,.14),new T3.MeshBasicMaterial,120,false)
-// yellow arrow floating over the car, points along the route
-let guideA=0;const guide=(()=>{const mk=(k,c)=>{const s=new T3.Shape([[1.5,0],[.25,1],[.25,.42],[-1.3,.42],[-1.3,-.42],[.25,-.42],[.25,-1]].map(([x,y])=>new T3.Vector2(x*k-(k>1?.02:0),y*k*(k>1?1.06:1))));const m=new T3.Mesh(new T3.ExtrudeGeometry(s,{depth:k>1?.12:.2,bevelEnabled:false}).rotateX(PI/2),new T3.MeshBasicMaterial({color:C3(c),fog:false,toneMapped:false}));return m},g=new T3.Group,a=mk(1.16,'#262338'),b=mk(1,'#ffc62e');b.position.y=.06;const turn=new T3.Group;turn.add(a,b);g.add(turn);g.rotation.order='YZX';scene.add(g);return g})()
 let gpsT=0,lastF=[1e9,0]
 function gpsLine(){const pos=[];let d=0,L=null;for(const[i,g]of path.entries()){const lim=i==path.length-1?path.end??g.e.len:g.e.len,o=laneOff(g.e,g.e.one?(g.e.n-1)/2:0)+(g.e.one?0:(g.e.n-1)*LW/2);for(let s=i?0:path.s;;s=min(lim,s+7)){const q=at(g.e,g.d,s),y=elev(g.e,g.d>0?s:g.e.len-s)+.17,w=.75,a=[q[0]-q[3]*(o-w),y,q[1]+q[2]*(o-w)],b=[q[0]-q[3]*(o+w),y,q[1]+q[2]*(o+w)];if(L)pos.push(...L[0],...L[1],...a,...L[1],...b,...a);L=[a,b];d+=7;if(s>=lim)break}if(d>420)break}
   gps.geometry.dispose();gps.geometry=new T3.BufferGeometry;gps.geometry.setAttribute('position',new T3.Float32BufferAttribute(pos,3))}
@@ -236,7 +234,6 @@ function draw(dt){daylight();const N0=S.near;if(N0){const on=N0.dist<N0.e.hw+3.2
   for(const[m,n]of[[bulb,nb],[bar,nr]]){m.count=n;m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}
   let sp=0;for(const b of S.bits)if(sp<120){pose(b.x,P.y3+.5+b.t*(.8-b.t)*5,b.y,b.t*9);spark.setMatrixAt(sp,m4);spark.setColorAt(sp++,lin(b.c))}spark.count=sp;spark.instanceMatrix.needsUpdate=true;spark.instanceColor.needsUpdate=true
   const live=S.state=='play'||S.state=='jail',g=live&&goalXY();beacon.visible=!!g;if(g){beacon.position.set(g[0],elev((S.fs||S.f[S.leg]).e,(S.fs||S.f[S.leg]).s)+35,g[1]);beacon.material.opacity=.38+sin(S.t*4)*.08}gps.visible=!!g
-  const go=g&&S.foe?.k!='fight'&&path.length&&ahead(path);guide.visible=!!go;if(go){const a=atan2(go[1]-P.y,go[0]-P.x);guideA+=wrap(a-guideA)*(1-exp(-8*dt));guide.position.set(P.x+cos(P.h)*1.2,P.y3+3.5+(CALM?0:sin(S.t*5)*.08),P.y+sin(P.h)*1.2);guide.rotation.set(0,-cam.h,.85);guide.children[0].rotation.y=cam.h-guideA}
   if((gpsT-=dt)<=0&&path.length){gpsT=.2;gpsLine()}
   if(hypot(P.x-lastF[0],P.y-lastF[1])>25){lastF=[P.x,P.y];for(const f of fields)f.update()}
   // camera: spring behind the car, higher in the jam so the queue ahead is readable

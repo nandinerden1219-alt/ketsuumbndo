@@ -20,7 +20,5 @@ function navHud(m){const [a,b]=turns(path),el=$('turn'),near_=m<60,far=!a||a.m>6
   $('tm').textContent=near_?'Ирлээ':k=='up'?'Чигээрээ':a.m?metres(a.m):'Буцаж эргэ'
   $('tn').textContent=near_?mission.stop&&!S.fs?'Энд зогсоорой':'Яг урд чинь байна':a&&!a.m?'Буруу зүг рүү явж байна':k=='up'?metres(a?a.m:m)+' шулуун яв':word(a.a)+(a.name?` · ${a.name}`:'')+(b&&b.m-a.m<110?`, дараа нь ${b.a>0?'баруун':'зүүн'}`:'')
   el.classList.toggle('soon',k!='up'&&a.m<90)
-  const g=S.fs||S.f[S.leg];if(g!=toldGoal){toldGoal=g;if(!S.fs)msg(`Очих газар: ${PLACES[mission.to[S.leg]].n}. Шар сумыг дага`)}}
-// the point on the route about 24 units ahead, for the arrow over the car
-function ahead(p,m=24){let s=p.s+m,i=0;while(i<p.length-1&&s>p[i].e.len){s-=p[i].e.len;i++}const g=p[i];if(!g)return null;if(i==p.length-1&&p.end!=null)s=min(s,p.end);return at(g.e,g.d,s)}
+  const g=S.fs||S.f[S.leg];if(g!=toldGoal){toldGoal=g;if(!S.fs)msg(`Очих газар: ${PLACES[mission.to[S.leg]].n}. Цэнхэр зураасыг дага`)}}
 const goalXY=()=>S.fs?[S.fs.rx,S.fs.ry]:S.f?.[S.leg]&&[S.f[S.leg].x,S.f[S.leg].y]
