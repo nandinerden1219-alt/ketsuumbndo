@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="mn"><head><meta charset="utf-8">
+<title>Кэцүү юм байна даа</title>
+<meta name="claude:search" content="3D машины тоглоом. Улаанбаатарын жинхэнэ гудамжаар түгжрэл дундуур жолоодож, замын дүрэм барин даалгавар биелүүлнэ, уралдана. Дүрэм зөрчвөл торгууль, хүн мөргөвөл цагдаа хөөж шоронд хийнэ. 3D Ulaanbaatar traffic driving game.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans+Condensed:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light;--sign:#0b4ea2;--signd:#083a7a;--paper:#fff;--ink:#1c2230;--red:#d4202c;--gold:#ffc62e}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:#a8cbe4;color:var(--ink);font:500 17px/1.4 "Fira Sans Condensed","Arial Narrow",system-ui,sans-serif;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas#c,canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:4px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+.sign{position:fixed;background:var(--sign);color:#fff;border-radius:12px;padding:10px 14px;box-shadow:inset 0 0 0 3px var(--sign),inset 0 0 0 5px #fff,0 4px 0 #0003}
+#go{top:12px;left:12px;max-width:min(320px,46vw)}#go b{display:block;font-size:21px;line-height:1.1;font-weight:800}
+#clock{top:12px;left:50%;transform:translateX(-50%);font-size:34px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;padding:12px 18px}
+#clock.low{background:var(--red);box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 5px #fff}
+#cash{top:12px;right:12px;text-align:right}#cash b{display:block;font-size:22px;line-height:1.15;font-weight:800;font-variant-numeric:tabular-nums}
+#speed{right:12px;bottom:12px;width:104px;height:104px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-content:center;text-align:center;border:10px solid #8a919d;font-weight:800;font-size:36px;line-height:.9;padding:0;box-shadow:0 4px 0 #0003}
+#speed small{display:block;font-size:14px;font-weight:700}#speed.fast{border-color:var(--red)}
+#mini{position:fixed;left:12px;bottom:12px;width:190px;height:190px;border-radius:12px;border:4px solid #fff;box-shadow:0 4px 0 #0003;background:#d3ecac}
+#turn{top:82px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:12px;width:max-content;max-width:min(440px,60vw);background:#12733f;box-shadow:inset 0 0 0 3px #12733f,inset 0 0 0 5px #fff,0 4px 0 #0003}#turn svg{flex:none;width:52px;height:52px}#turn b{display:block;font-size:28px;line-height:1.05;font-weight:800;font-variant-numeric:tabular-nums}#turn span{font-size:17px;line-height:1.2;display:block}#turn.soon{background:var(--gold);color:var(--ink);box-shadow:inset 0 0 0 3px var(--gold),inset 0 0 0 5px var(--ink),0 4px 0 #0003}
+#msgs{position:fixed;top:176px;left:50%;transform:translateX(-50%);display:grid;gap:6px;justify-items:center;width:min(92vw,520px);pointer-events:none}
+#msgs div{background:#fff;color:var(--ink);border-radius:8px;padding:6px 14px;font-weight:700;font-size:19px;box-shadow:0 3px 0 #0003;text-align:center}
+#msgs .bad{background:var(--red);color:#fff}#msgs .good{background:#12733f;color:#fff}
+#cop{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#10131c;color:#fff;border-radius:10px;padding:10px 16px;font-weight:800;font-size:20px;text-align:center;width:min(290px,48vw)}
+#cop i{display:block;height:8px;border-radius:4px;background:#ffffff33;margin-top:6px;overflow:hidden}#cop i::before{content:"";display:block;height:100%;width:var(--p,0%);background:var(--bar,var(--red))}
+#fuel{right:12px;bottom:126px;width:104px;border:0;padding:9px 12px;font-size:15px;line-height:1.1;text-align:center}#fuel b{font-size:17px}#fuel i{display:block;height:7px;border-radius:4px;background:#ffffff40;margin-top:5px;overflow:hidden}#fuel i::before{content:"";display:block;height:100%;width:var(--p);background:#5fe08f}
+#fuel.low{background:var(--red);box-shadow:inset 0 0 0 3px var(--red),inset 0 0 0 5px #fff}#fuel.on{outline:4px solid var(--gold)}
+#garage{position:fixed;inset:auto 0 0;display:flex;align-items:center;justify-content:center;gap:12px;padding:16px;touch-action:auto}#garage .board{width:min(560px,100%);padding:20px 24px}#gp,#gn2{flex:none;width:56px;height:56px;padding:0;font-size:22px}
+#gh{justify-content:space-between}#gh h2{margin:0}#gm{font-weight:700;font-variant-numeric:tabular-nums}#gs{display:grid;grid-template-columns:auto 1fr auto;gap:6px 14px;align-items:center;margin:12px 0 16px}#gs i{height:9px;border-radius:5px;background:#ffffff33;overflow:hidden}#gs i::before{content:"";display:block;height:100%;width:var(--p);background:var(--gold)}#gs b{text-align:right;font-variant-numeric:tabular-nums}
+.btn:disabled{background:#cfd6e2;color:#3b4456;cursor:default}
+#menu,#end,#jail{position:fixed;inset:0;display:grid;place-items:center;overflow:auto;padding:16px;touch-action:auto}
+.board{background:var(--sign);color:#fff;border-radius:20px;padding:26px;width:min(760px,100%);box-shadow:inset 0 0 0 6px var(--sign),inset 0 0 0 10px #fff,0 10px 40px #0006}
+h1{font-size:clamp(38px,8vw,60px);line-height:1;margin:0 0 6px;font-weight:800}h2{font-size:clamp(30px,6vw,42px);line-height:1.05;margin:0 0 8px;font-weight:800}
+#top{display:flex;align-items:center;gap:18px;flex-wrap:wrap}#top h1{margin:0}#face{width:clamp(96px,20vw,150px);animation:bob .5s ease-in-out infinite alternate}#pup{animation:look 3.2s steps(1) infinite}@keyframes bob{to{transform:translateY(-5px) rotate(-1.5deg)}}@keyframes look{0%{transform:translate(-6px,3px)}40%{transform:translate(7px,-2px)}70%{transform:translate(0,7px)}}
+@media(prefers-reduced-motion:reduce){#face,#pup{animation:none}}
+.board p{margin:0 0 14px;max-width:62ch}
+#list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:10px;margin:14px 0}
+#list button{background:#fff;color:var(--ink);border:0;border-radius:12px;padding:14px 16px;text-align:left;min-height:44px;box-shadow:0 4px 0 #0004}
+#list button:hover{background:var(--gold)}#list b{display:block;font-size:23px;line-height:1.1;font-weight:800}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn{background:var(--gold);color:var(--ink);border:0;border-radius:10px;min-height:46px;padding:8px 20px;font-weight:800;font-size:19px}.btn.alt{background:var(--signd);color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.keys{font-size:16px}.keys b{background:#fff;color:var(--ink);border-radius:5px;padding:1px 7px;margin-right:3px}
+.board a{color:#fff}.fine{display:flex;justify-content:space-between;gap:12px;border-top:1px solid #ffffff55;padding:5px 0;font-variant-numeric:tabular-nums}
+#sum{margin:12px 0 18px}
+#jail{background:#22252d;color:#fff;overflow:hidden}
+#jail .bars{position:absolute;inset:0;background:repeating-linear-gradient(90deg,transparent 0 62px,#6d7480 62px 68px,#a9b0ba 68px 74px,#565c67 74px 80px);pointer-events:none}
+#jail .in{text-align:center}#jail svg{width:min(260px,52vw);display:block;margin:0 auto 10px}
+#jail .say{position:relative;background:#22252d;border-radius:14px;padding:14px 24px;box-shadow:0 0 0 4px #a9b0ba}
+#touch{display:none}
+@media(pointer:coarse){#touch{display:block}#touch button{position:fixed;bottom:18px;width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:#0b4ea2dd;color:#fff;font-weight:800;font-size:15px;padding:0;touch-action:none}
+#tl{left:12px}#tr{left:94px}#tb{right:12px;background:#d4202cdd!important}#th{right:94px}
+#mini{width:112px;height:112px;bottom:auto;top:112px}#speed{bottom:104px;width:84px;height:84px;font-size:28px;border-width:8px}#cop{bottom:108px}#fuel{bottom:200px;width:84px;font-size:13px;padding:8px}#fuel b{font-size:14px}}
+@media(pointer:coarse) and (max-width:640px){#msgs{top:236px!important}}
+@media(max-width:640px){.sign{padding:9px 11px}#go b,#cash b{font-size:17px}#go,#cash{font-size:14px;max-width:36vw}#clock{font-size:24px;padding:11px 12px}.board{padding:22px 20px}#msgs{top:240px}#mini{width:112px;height:112px}#speed{width:84px;height:84px;font-size:28px;border-width:8px}#cop{bottom:134px;font-size:17px}}
+@media(max-width:400px){#clock{top:108px}#go,#cash{max-width:46vw}#msgs{top:170px}}
+@media(max-width:640px){#fuel{bottom:108px;width:84px;font-size:13px;padding:8px}#fuel b{font-size:14px}#garage{flex-wrap:wrap}#garage .board{order:-1;flex:1 0 100%}#gp,#gn2{flex:1}}
+@media(pointer:coarse) and (max-width:640px){#fuel{bottom:200px}}
+@media(max-width:640px){#fuel{white-space:nowrap;font-size:12px;padding:8px 4px}#fuel i{margin:5px 7px 0}#turn{left:134px;right:12px;top:160px;transform:none;width:auto;max-width:none;padding:8px 11px;gap:9px}#turn svg{width:38px;height:38px}#turn b{font-size:21px}#turn span{font-size:14px}#msgs{top:250px!important}}
+@media(max-width:640px) and (pointer:fine){#mini{bottom:auto;top:112px}}
+</style></head><body>
+<canvas id="gl" aria-label="Тоглоомын талбар"></canvas><canvas id="c" aria-hidden="true"></canvas>
+<div id="hud" hidden>
+ <div class="sign" id="go"><b id="gn"></b><span id="gd"></span></div>
+ <div class="sign" id="clock"></div>
+ <div class="sign" id="turn"><svg id="ts" viewBox="0 0 64 64" aria-hidden="true"><path id="ta" fill="none" stroke="currentColor" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/></svg><div><b id="tm"></b><span id="tn"></span></div></div>
+ <div class="sign" id="cash"><b id="bal"></b><span id="fin"></span></div>
+ <canvas id="mini" aria-label="Газрын зураг"></canvas>
+ <div class="sign" id="speed"><span id="kmh">0</span><small>км/ц</small></div>
+ <button class="sign" id="fuel" aria-label="Ойрын колонк руу заах"><span>Бензин <b id="fl"></b></span><i></i></button>
+ <div id="cop" hidden><span id="copt"></span><i></i></div>
+ <div id="touch"><button id="tl" aria-label="Зүүн">◀</button><button id="tr" aria-label="Баруун">▶</button><button id="th">Сигнал</button><button id="tb">Тоормос</button></div>
+</div>
+<div id="msgs" role="status"></div>
+<div id="menu"><div class="board">
+ <div id="top"><svg id="face" viewBox="0 0 180 130" aria-hidden="true"><g stroke="#262338" stroke-width="6" stroke-linejoin="round"><path d="M22 112v14h24v-14M134 112v14h24v-14" fill="#262338"/><path d="M38 52l14-34q3-8 12-8h52q9 0 12 8l14 34" fill="#ff5a4d"/><path d="M52 50l10-26h56l10 26z" fill="#bfe8ff"/><path d="M14 66q0-16 18-16h116q18 0 18 16v48H14z" fill="#e2231a"/><circle cx="62" cy="50" r="24" fill="#fff"/><circle cx="118" cy="50" r="24" fill="#fff"/><path d="M58 90h64q-4 24-32 24T58 90z" fill="#6b1020"/></g><path d="M74 104q16-10 32 0-4 9-16 9t-16-9z" fill="#ff8fa3"/><g id="pup" fill="#16131f"><circle cx="66" cy="54" r="10"/><circle cx="114" cy="54" r="10"/></g><circle cx="30" cy="80" r="9" fill="#ffe680" stroke="#262338" stroke-width="5"/><circle cx="150" cy="80" r="9" fill="#ffe680" stroke="#262338" stroke-width="5"/></svg><h1>Кэцүү юм байна даа</h1></div>
+ <p>Улаанбаатарын жинхэнэ гудамжаар яв. Дүрэм зөрчвөл торгууль, хүн мөргөвөл цагдаа хөөнө, баригдвал шорон.</p>
+ <div id="list"></div>
+ <div class="row"><button class="btn" id="gar">Гараж</button><button class="btn alt" id="when" aria-pressed="false"></button></div>
+ <p class="keys" style="margin-top:14px"><b>↑ ↓ ← →</b>эсвэл <b>WASD</b>жолоодох &nbsp; <b>Space</b>сигнал &nbsp; <b>F</b>колонк &nbsp; <b>P</b>түр зогсоох &nbsp; <b>M</b>дуу</p>
+ <p style="margin:0;font-size:14px">Түгжрэлийг цаг, гудамжаар нь тооцоолсон, шууд дамжуулалт биш. Газрын зураг © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a>, ODbL</p>
+</div></div>
+<div id="garage" hidden><button class="btn" id="gp" aria-label="Өмнөх машин">◀</button><div class="board"><div class="row" id="gh"><h2 id="gt"></h2><span id="gm"></span></div><div id="gs"></div><div class="row"><button class="btn" id="gb"></button><button class="btn alt" id="gx">Буцах</button></div></div><button class="btn" id="gn2" aria-label="Дараагийн машин">▶</button></div>
+<div id="jail" hidden><div class="in"><svg viewBox="0 0 200 190" aria-hidden="true"><path d="M30 190c0-55 30-72 70-72s70 17 70 72z" fill="#f28a1c"/><path d="M34 160h132M42 140h116" stroke="#c96a0c" stroke-width="7"/><circle cx="100" cy="72" r="46" fill="#e9b48a"/><path d="M54 66c0-34 22-48 46-48s46 14 46 48c-14-18-30-20-46-20s-32 2-46 20z" fill="#23201f"/><circle cx="80" cy="76" r="14" fill="#fff" stroke="#262338" stroke-width="3"/><circle cx="120" cy="76" r="14" fill="#fff" stroke="#262338" stroke-width="3"/><circle cx="83" cy="80" r="6"/><circle cx="117" cy="80" r="6"/><path d="M68 92q-6 12 0 16 6-4 0-16z" fill="#4cc3f0"/><path d="M84 106q16-12 32 0" fill="none" stroke="#5a2d1c" stroke-width="5" stroke-linecap="round"/></svg>
+ <div class="bars"></div><div class="say"><h2>Шоронд орлоо</h2><div id="jt" style="font-size:22px;font-weight:700"></div></div></div></div>
+<div id="end" hidden><div class="board"><h2 id="et"></h2><p id="ep"></p><div id="sum"></div><div class="row"><button class="btn" id="again">Дахин тоглох</button><button class="btn alt" id="back">Даалгаврууд</button></div></div></div>
+<script src="map.js"></script>
+<script src="game.js"></script>
+<script src="nav.js"></script>
+<script src="life.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js" integrity="sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R" crossorigin="anonymous"></script>
+<script src="cars.js"></script>
+<script src="city.js"></script>
+</body></html>
